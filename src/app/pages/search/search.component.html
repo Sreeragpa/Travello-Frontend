@@ -3,26 +3,26 @@
                 <div class="relative inset-y-0 start-8 flex items-center ps-3 pointer-events-none">
                     <i class="fa-solid fa-search text-gray-500 dark:text-gray-400"></i>
                 </div>
-                <input type="text" id="simple-search" autocomplete="false"
-                    (keyup)="onSearch($event)"
+                <input type="text" id="simple-search" autocomplete="off" aria-label="Search profiles and trips"
+                    (input)="onSearch($event)"
                     class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-2xl focus:ring-blue-500 focus:border-blue-500 block w-full sm:w-1/2 ps-10 p-2.5  dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"
                     placeholder="Search" required />
             </div>
             <div class="w-full flex justify-center">
                 <div class="nav-container text-sm sm:text-md">
-                    <div class="nav-item" [ngClass]="{'active': activeTab === tabs.profiles}" (click)="selectTab(tabs.profiles)">
+                    <button type="button" class="nav-item" [attr.aria-pressed]="activeTab === tabs.profiles" [ngClass]="{'active': activeTab === tabs.profiles}" (click)="selectTab(tabs.profiles)">
                       Profiles
-                    </div>
-                    <div class="nav-item" [ngClass]="{'active': activeTab === tabs.trips}" (click)="selectTab(tabs.trips)">
+                    </button>
+                    <button type="button" class="nav-item" [attr.aria-pressed]="activeTab === tabs.trips" [ngClass]="{'active': activeTab === tabs.trips}" (click)="selectTab(tabs.trips)">
                       Trips
-                    </div>
+                    </button>
                     <div class="slider" [ngStyle]="{'left': sliderPosition}"></div>
                   </div>
                   
             </div>
             <div class="w-full flex justify-center mt-5 ">
                 @if (activeTab===tabs.profiles) {
-                    <app-search-profile-card [profiles]="profiles" class="w-[50%]"></app-search-profile-card>
+                    <app-search-profile-card [profiles]="profiles" class="w-full sm:w-1/2"></app-search-profile-card>
                 }@else {
                   <app-search-trip-card [trips]="trips"></app-search-trip-card>
                 }
@@ -30,4 +30,4 @@
 
      
 
-<div>
+</div>

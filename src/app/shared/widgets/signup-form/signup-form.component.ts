@@ -1,42 +1,44 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
-import { FormBuilder, FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
-import { confirmPasswordValidator } from '../../validators/passwordValidator';
 import { ISignup } from '../../../core/models/auth.models';
+import { confirmPasswordValidator } from '../../validators/passwordValidator';
 
 @Component({
-    selector: 'app-signup-form',
-    imports: [RouterLink, ReactiveFormsModule],
-    templateUrl: './signup-form.component.html',
-    styleUrl: './signup-form.component.css'
+  selector: 'app-signup-form',
+  imports: [RouterLink, ReactiveFormsModule],
+  templateUrl: './signup-form.component.html',
+  styleUrl: '../auth-form.css'
 })
 export class SignupFormComponent {
-  signupForm!: FormGroup;
-  @Output() fromData: EventEmitter<ISignup> =  new EventEmitter()
-  @Output() signupVerified: EventEmitter<boolean> = new EventEmitter()
-  @Input() error!: string
-  @Input() isLoading:boolean = false
-  constructor(private fb: FormBuilder){
-    this.signupForm = this.fb.group({
-      username: new FormControl('',[Validators.required,Validators.minLength(3),Validators.maxLength(18)]),
-      email: new FormControl('',[Validators.required,Validators.email]),
-      password: new FormControl('',[Validators.required,Validators.minLength(8)]),
-      confirmpassword: new FormControl('',[Validators.required,Validators.minLength(8),confirmPasswordValidator])  //Validators.pattern("[a-zA-Z ]*")
-    })
+  @Output() fromData = new EventEmitter<ISignup>();
+  @Input() error = '';
+  @Input() isLoading = false;
 
+  readonly signupForm;
 
+  constructor(fb: FormBuilder) {
+    this.signupForm = fb.nonNullable.group({
+      username: ['', [Validators.required, Validators.minLength(3), Validators.maxLength(18)]],
+      email: ['', [Validators.required, Validators.email]],
+      password: ['', [Validators.required, Validators.minLength(8)]],
+      confirmpassword: ['', [Validators.required, Validators.minLength(8), confirmPasswordValidator]]
+    });
+
+    const { password, confirmpassword } = this.signupForm.controls;
+    password.valueChanges.pipe(takeUntilDestroyed()).subscribe(() => {
+      confirmpassword.updateValueAndValidity({ emitEvent: false, onlySelf: true });
+    });
   }
 
-  onSubmit(){
-    if(this.signupForm.valid){
-      const data = this.signupForm.value
-      this.fromData.emit(data)
-    }else{
-      this.signupForm.markAllAsTouched()
+  onSubmit() {
+    if (this.isLoading) return;
+
+    if (this.signupForm.valid) {
+      this.fromData.emit(this.signupForm.getRawValue());
+    } else {
+      this.signupForm.markAllAsTouched();
     }
-    
-    
   }
 }
-
-

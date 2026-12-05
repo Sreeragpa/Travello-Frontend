@@ -39,3 +39,4 @@
     }
 
 }
+:host-context(.dark) .slider { background-color: #f5f5f7; }

@@ -1,47 +1,55 @@
-<div class="bg-secondary h-auto chat-main p-10 rounded-xl">
-    <div>
-        <form class="flex items-center max-w-sm mx-auto">
-            <label for="simple-search" class="sr-only">Search</label>
-            <div class="relative w-full">
-                <div class="absolute inset-y-0 start-0 flex items-center ps-3 pointer-events-none">
-                    <i class="fa-solid fa-search text-gray-500 dark:text-gray-400"></i>
-                </div>
-                <input type="text" id="simple-search" (keyup)="onSearch($event)"
-                    class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full ps-10 p-2.5  dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"
-                    placeholder="Search Chat" required />
-            </div>
+<section class="chat-main bg-secondary text-gray-900 dark:text-gray-100" aria-labelledby="chat-heading">
+  <h1 id="chat-heading">Messages</h1>
+  <div class="chat-search">
+    <i class="fa-solid fa-search" aria-hidden="true"></i>
+    <label class="sr-only" for="chat-search">Search conversations</label>
+    <input id="chat-search" type="search" autocomplete="off" placeholder="Search conversations"
+      [value]="searchQuery()" (input)="onSearch($event)">
+    @if (searchQuery()) {
+      <button type="button" class="clear-search" (click)="searchQuery.set('')" aria-label="Clear search">
+        <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+      </button>
+    }
+  </div>
 
-        </form>
-        <div class="w-auto sm:w-2/3 m-auto flex flex-col justify-center mt-4  gap-2">
-            @if (filteredConversations.length) {
-                @for (conversation of filteredConversations; track conversation._id) {
-                    <div class="bg-primary flex justify-between gap-4 rounded-lg p-3 text-sm sm:text-md cursor-pointer transition hover:opacity-90" (click)="getChat(conversation._id)">
-                        <div class="flex min-w-0 gap-3 items-center">
-                            <div class="shrink-0">
-                                @if (getConversationAvatar(conversation)) {
-                                    <img [src]="getConversationAvatar(conversation)" class="w-12 h-12 rounded-full bg-gray-500 object-cover" alt="">
-                                }@else {
-                                    <img class="w-12 h-12 rounded-full bg-gray-500" alt="">
-                                }
-                            </div>
-                            <div class="flex flex-col min-w-0">
-                                <span class="truncate font-medium">{{getConversationTitle(conversation)}}</span>
-                                <span class="font-semibold truncate">
-                                    {{getConversationPreview(conversation) | textslice:25}}
-                                </span>
-                            </div>
-                        </div>
-                        <div class="shrink-0 text-right whitespace-nowrap text-xs sm:text-sm text-gray-300">
-                            <span>{{getConversationTime(conversation) | dateFormat}}</span>
-                        </div>
-                    </div>
-             
-                }
-            }@else {
-                <div class="text-center text-sm text-gray-400 py-6">
-                    No chats found
-                </div>
-            }
+  <div class="chat-list" [attr.aria-busy]="loading()">
+    @if (loading()) {
+      <p class="chat-status" role="status">Loading conversations…</p>
+    } @else {
+      @if (loadError()) {
+        <div class="chat-status" role="alert">
+          <p>Couldn’t refresh your conversations.</p>
+          <button type="button" class="retry-button" (click)="getCoversation()">Try again</button>
         </div>
-    </div>
-</div>
+      }
+      @for (conversation of filteredConversations(); track conversation._id) {
+        <button type="button" class="chat-row" (click)="getChat(conversation._id)">
+          <span class="chat-avatar">
+            @if (getConversationAvatar(conversation)) {
+              <img [src]="getConversationAvatar(conversation)" alt=""
+                (error)="$any($event.target).hidden = true">
+            }
+            <span aria-hidden="true">{{ getConversationTitle(conversation).slice(0, 1).toUpperCase() }}</span>
+          </span>
+          <span class="chat-copy">
+            <span class="chat-title">{{getConversationTitle(conversation)}}</span>
+            <span class="chat-preview">{{getConversationPreview(conversation)}}</span>
+          </span>
+          <span class="chat-time">{{getConversationTime(conversation) | dateFormat}}</span>
+        </button>
+      } @empty {
+        @if (!loadError()) {
+          <div class="chat-status" role="status">
+            @if (searchQuery().trim()) {
+              <p>No conversations match your search.</p>
+              <button type="button" class="retry-button" (click)="searchQuery.set('')">Clear search</button>
+            } @else {
+              <p>No conversations yet.</p>
+              <p>Your conversations will appear here when you start chatting.</p>
+            }
+          </div>
+        }
+      }
+    }
+  </div>
+</section>

@@ -1,55 +1,61 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
-import { FormBuilder, FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import {  Router, RouterLink } from '@angular/router';
+import { Component, EventEmitter, Input, Output, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { Router, RouterLink } from '@angular/router';
+import { GoogleSigninButtonModule, SocialAuthService } from '@abacritt/angularx-social-login';
+import { catchError, EMPTY, exhaustMap, filter } from 'rxjs';
 import { AuthService } from '../../../core/services/auth.service';
 import { Ilogin } from '../../../core/models/auth.models';
-import { GoogleSigninButtonModule, SocialAuthService } from '@abacritt/angularx-social-login';
 
 @Component({
-    selector: 'app-signin-form',
-    imports: [RouterLink, ReactiveFormsModule, GoogleSigninButtonModule],
-    templateUrl: './signin-form.component.html',
-    styleUrl: './signin-form.component.css'
+  selector: 'app-signin-form',
+  imports: [RouterLink, ReactiveFormsModule, GoogleSigninButtonModule],
+  templateUrl: './signin-form.component.html',
+  styleUrls: ['../auth-form.css', './signin-form.component.css']
 })
 export class SigninFormComponent {
-  @Output() formdata: EventEmitter<Ilogin> = new EventEmitter();
-  @Input() error: Boolean = false;
-  @Input() isLoading: boolean = false
-  @Output() onForgotPassword: EventEmitter<boolean> = new EventEmitter();
-  signinForm!: FormGroup
-  constructor(private fb: FormBuilder, private authService: AuthService,private googleAuthService:SocialAuthService,private router: Router){
-    this.signinForm = this.fb.group({
-      email: new FormControl('',[Validators.required,Validators.email]),
-      password: new FormControl('',[Validators.required])
-    })  
-  }
+  @Output() formdata = new EventEmitter<Ilogin>();
+  @Input() error = '';
+  @Input() isLoading = false;
 
-  ngOnInit() {
-    this.googleAuthService.authState.subscribe((user) => {
-      this.authService.loginWithGoogle(user.idToken).subscribe({
-        next:(res)=>{
-          this.router.navigate([''])
-        },
-        error:(err)=>{
-          console.log(err,'errr');
-        }
-      })
-      
+  readonly signinForm;
+  showPassword = false;
+  readonly googleError = signal('');
+
+  constructor(
+    fb: FormBuilder,
+    authService: AuthService,
+    googleAuthService: SocialAuthService,
+    router: Router
+  ) {
+    this.signinForm = fb.nonNullable.group({
+      email: ['', [Validators.required, Validators.email]],
+      password: ['', Validators.required]
     });
+
+    googleAuthService.authState.pipe(
+      filter(user => Boolean(user?.idToken)),
+      exhaustMap(user => {
+        this.googleError.set('');
+        return authService.loginWithGoogle(user.idToken).pipe(
+          catchError(() => {
+            this.googleError.set('Could not sign in with Google. Please try again.');
+            return EMPTY;
+          })
+        );
+      }),
+      takeUntilDestroyed()
+    ).subscribe(() => router.navigate(['/']));
   }
 
+  onSubmit() {
+    if (this.isLoading) return;
 
-  onSubmit(){
-    if(this.signinForm.valid){
-      const logindata:Ilogin = this.signinForm.value
-      this.formdata.emit(logindata)
-    }else{
-      this.signinForm.markAllAsTouched()
+    this.googleError.set('');
+    if (this.signinForm.valid) {
+      this.formdata.emit(this.signinForm.getRawValue());
+    } else {
+      this.signinForm.markAllAsTouched();
     }
-    
-  }
-
-  forgotPassword(){
-    this.onForgotPassword.emit(true)
   }
 }

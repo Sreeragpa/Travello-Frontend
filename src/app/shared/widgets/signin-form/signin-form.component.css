@@ -1,8 +1,50 @@
-.test{
-    border-radius: 20px;
-}
-.error-message {
-    min-height: 1.5em; /* Adjust the height as needed */
+.password-field {
+  position: relative;
 }
 
+.password-field input {
+  padding-inline-end: 52px;
+}
 
+.password-toggle {
+  position: absolute;
+  inset-block: 3px;
+  inset-inline-end: 3px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  border-radius: 8px;
+  color: var(--auth-secondary);
+  cursor: pointer;
+}
+
+.password-toggle:hover {
+  color: inherit;
+}
+
+.google-signin {
+  text-align: center;
+}
+
+.auth-divider {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 23px 0 17px;
+  color: var(--auth-secondary);
+  font-size: 13px;
+}
+
+.auth-divider::before,
+.auth-divider::after {
+  flex: 1;
+  height: 1px;
+  background: var(--auth-border);
+  content: '';
+}
+
+asl-google-signin-button {
+  display: inline-block;
+  min-height: 40px;
+  vertical-align: middle;
+}

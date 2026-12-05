@@ -1,158 +1,103 @@
-import { Component } from '@angular/core';
-import { Router, RouterOutlet } from '@angular/router';
-import { SigninFormComponent } from "../../shared/widgets/signin-form/signin-form.component";
-import { SignupFormComponent } from "../../shared/widgets/signup-form/signup-form.component";
-import { OtpFormComponent } from "../../shared/widgets/otp-form/otp-form.component";
-import { ISignup, Ilogin } from '../../core/models/auth.models';
+import { Component, signal } from '@angular/core';
+import { ActivatedRoute, Router } from '@angular/router';
+import { finalize } from 'rxjs';
+import { Ilogin, ISignup } from '../../core/models/auth.models';
 import { AuthService } from '../../core/services/auth.service';
-import { catchError, of } from 'rxjs';
-import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
-import { BrowserModule } from '@angular/platform-browser';
-import { animate, animation, state, style, transition, trigger, useAnimation } from '@angular/animations';
 import { ToastService, ToastType } from '../../core/services/toast.service';
-import { MytoastComponent } from "../../shared/widgets/mytoast/mytoast.component";
-
-
+import { OtpFormComponent } from '../../shared/widgets/otp-form/otp-form.component';
+import { SigninFormComponent } from '../../shared/widgets/signin-form/signin-form.component';
+import { SignupFormComponent } from '../../shared/widgets/signup-form/signup-form.component';
 
 @Component({
-    selector: 'app-authpage',
-    templateUrl: './authpage.component.html',
-    styleUrl: './authpage.component.css',
-    animations: [
-        trigger('openClose', [
-            // ...
-            state('open', style({
-                height: '200px',
-                opacity: 1,
-                backgroundColor: 'yellow'
-            })),
-            state('closed', style({
-                height: '100px',
-                opacity: 0.8,
-                backgroundColor: 'blue'
-            })),
-            transition('open => closed', [
-                animate('1s')
-            ]),
-            transition('closed => open', [
-                animate('0.5s')
-            ]),
-        ]),
-    ],
-    imports: [ SigninFormComponent, SignupFormComponent, OtpFormComponent, MytoastComponent]
+  selector: 'app-authpage',
+  templateUrl: './authpage.component.html',
+  styleUrl: './authpage.component.css',
+  imports: [SigninFormComponent, SignupFormComponent, OtpFormComponent]
 })
 export class AuthpageComponent {
-  darkmode: boolean = false;
-  isOtpSend: boolean = false;
-  constructor(private router: Router, private authService: AuthService, private toastService: ToastService) {}
-  background: string[] = ['/login', '/register'];
-  isPresent: string = this.router.url;
-  email: string = '';
-  isLoading: boolean = false;
-  signinerror: Boolean = false;
-  signupError!: string
-  otpError!: string
-  test: any
-  isOpen = true;
-    toggle() {
-    this.isOpen = !this.isOpen;
+  readonly isSignup: boolean;
+  readonly isOtpSend = signal(false);
+  readonly isLoading = signal(false);
+  readonly email = signal('');
+  readonly signinError = signal('');
+  readonly signupError = signal('');
+  readonly otpError = signal('');
+
+  constructor(
+    route: ActivatedRoute,
+    private router: Router,
+    private authService: AuthService,
+    private toastService: ToastService
+  ) {
+    this.isSignup = route.snapshot.routeConfig?.path === 'signup';
   }
 
-  signin(data: Ilogin){
-    this.isLoading = true
+  signin(data: Ilogin) {
+    this.isLoading.set(true);
+    this.signinError.set('');
 
-
-        this.authService.login(data)
-        .pipe(
-          catchError(error=>{
-            this.test=error
-            this.signinerror = true
-            if(error.error.message == "INVALID_CREDENTIALS"){
-              console.log("INVALID_CREDENTIALS");
-            }
-            if(error.error.message == "USER_NOT_VERIFIED"){
-              this.toastService.showToast("OTP Sent Successfully",ToastType.Normal)
-              this.isOtpSend = true
-              this.otpError = ''
-            }
-            console.log(error);
-            this.isLoading = false
-            
-            return of(null)
-          })
-        ).subscribe({
-          next: (res) => {
-            this.isLoading = false;
-            if (res) {
-              this.router.navigate(['']);
-            }
-          },
-          error: (error) => {
-            console.error('Error navigating to signin:', error);
-          }
-        })
-    
-  }
-
-  signup(data: ISignup){
-    this.isLoading = true
-
-    this.email = data.email
-    this.authService.signup(data)
-    .pipe(
-      catchError(error => {
-        if(error.error.message == "EMAIL_ALREADY_EXISTS"){
-          this.signupError = "Account already exists"
+    this.authService.login(data).pipe(
+      finalize(() => this.isLoading.set(false))
+    ).subscribe({
+      next: () => this.router.navigate(['/']),
+      error: ({ error }) => {
+        if (error?.message === 'USER_NOT_VERIFIED') {
+          this.showVerification(data.email);
+        } else {
+          this.signinError.set(error?.message === 'INVALID_CREDENTIALS'
+            ? 'That email or password is incorrect.'
+            : 'Could not sign in. Please try again.');
         }
-        this.isLoading = false
-        return of(null)
-      })
-    )
-    .subscribe(res => {
-      if (res && res.status === 'success') {
-        this.isLoading = false
-        this.isOtpSend = true;
-        this.toastService.showToast("OTP Sent Successfully",ToastType.Normal)
       }
     });
-    
   }
 
-  verifyOtp(otp: string){
-    this.isLoading = true
-    this.authService.verifyOtp({email:this.email,otp:otp}).pipe(
-      catchError((error)=>{
-        this.otpError = error.error.message
-        console.log(error);
-      this.isLoading = false
-        
-        return of(null)
-      })
-    ).subscribe((res)=>{
-      this.isLoading = false
-      if(res){
-        this.toastService.showToast("OTP Verified Successfully",ToastType.Normal)
+  signup(data: ISignup) {
+    this.isLoading.set(true);
+    this.signupError.set('');
 
-        setTimeout(()=>{
-          this.signinerror = false
-          this.isOtpSend = false
-        },2000)
-  
-        this.router.navigate(['/signin'])  
-      }
-    })
-  }
-
-  forgotPassword(){
-    this.authService.forgotPassword().subscribe({
-      next:(res)=>{
-        console.log(res);
-        
+    this.authService.signup(data).pipe(
+      finalize(() => this.isLoading.set(false))
+    ).subscribe({
+      next: (response) => {
+        if (response?.status === 'success') {
+          this.showVerification(data.email);
+        } else {
+          this.signupError.set('Could not create your account. Please try again.');
+        }
       },
-      error:(err)=>{
-        console.log(err);
-        
+      error: ({ error }) => {
+        this.signupError.set(error?.message === 'EMAIL_ALREADY_EXISTS'
+          ? 'An account already exists for this email.'
+          : 'Could not create your account. Please try again.');
       }
-    })
+    });
+  }
+
+  verifyOtp(otp: string) {
+    this.isLoading.set(true);
+    this.otpError.set('');
+
+    this.authService.verifyOtp({ email: this.email(), otp }).pipe(
+      finalize(() => this.isLoading.set(false))
+    ).subscribe({
+      next: (response) => {
+        if (response) {
+          this.signinError.set('');
+          this.isOtpSend.set(false);
+          this.toastService.showToast('Email verified. You can now sign in.', ToastType.Normal);
+          this.router.navigate(['/signin']);
+        }
+      },
+      error: ({ error }) => {
+        this.otpError.set(error?.message || 'Could not verify your email. Please try again.');
+      }
+    });
+  }
+
+  private showVerification(email: string) {
+    this.email.set(email);
+    this.otpError.set('');
+    this.isOtpSend.set(true);
   }
 }

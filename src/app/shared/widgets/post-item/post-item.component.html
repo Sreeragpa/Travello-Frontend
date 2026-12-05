@@ -32,46 +32,41 @@
             }
         </swiper-container>
     </div>
-    <div class="flex flex-col p-2 relative overflow-visible z-20" (mouseenter)="showLikedUsersModal()" (mouseleave)="hideLikedUsersModal()">
-        <div class="likes flex flex-col">
-            <span class="font-medium text-sm dark:text-white cursor-pointer" (click)="showLikedUsersModal()">
-            {{postdata.likes}} Likes</span>
-            <span class="font-medium text-sm dark:text-white"> {{postdata.likedUsers | likesWithMutual}}</span>
-            
-        </div>
+    <div class="flex flex-col p-2 relative overflow-visible">
+        <button type="button" class="likes-summary" (click)="likesDialog.showModal()"
+            aria-haspopup="dialog">
+            {{postdata.likes}} {{postdata.likes === 1 ? 'like' : 'likes'}}
+            @if (postdata.likedUsers | likesWithMutual; as summary) {
+                <span class="likes-detail">Liked by {{ summary }}</span>
+            }
+        </button>
 
-
-        <!-- Popover -->
-        <div
-            class="popover absolute left-0 top-full z-50 mt-2 inline-block w-44 rounded-lg border border-gray-200 bg-white text-sm text-gray-500 shadow-sm dark:border-gray-600 dark:bg-gray-800 dark:text-gray-400"
-            [class.hidden]="!isLikeHover"
-            >
-            <div class="px-3 py-2 bg-gray-100 border-b border-gray-200 rounded-t-lg dark:border-gray-600 dark:bg-gray-700">
-                <h3 class="font-semibold text-gray-900 dark:text-white">Liked By</h3>
-            </div>
-            <div class="px-3 py-2">
-                @for (users of postdata.likedUsers; track users._id) {
-                    <div class="flex gap-2 mb-1" [routerLink]="['/users',users._id]">
-                        <div class="bg-gray-500 rounded-full">
-                            @if (users.profileimg) {
-                                <img class="w-5 h-5 rounded-full " [src]="users.profileimg" alt="">
-                            }@else {
-                                <img class="w-5 h-5 rounded-full "  alt="">
-                                
+        <dialog #likesDialog class="likes-dialog" aria-label="People who liked this post" (click)="closeLikesOnBackdrop($event, likesDialog)">
+            <header class="likes-header">
+                <h2>Liked by</h2>
+                <button type="button" autofocus aria-label="Close liked by list" (click)="likesDialog.close()">
+                    <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                </button>
+            </header>
+            <div class="likes-list">
+                @for (user of postdata.likedUsers; track user._id) {
+                    <a class="likes-person" [routerLink]="['/profile',user._id]" (click)="likesDialog.close()">
+                        <span class="likes-avatar">
+                            <span aria-hidden="true">{{(user.username || '?').slice(0, 1).toUpperCase()}}</span>
+                            @if (user.profileimg) {
+                                <img [src]="user.profileimg" alt="" (error)="$any($event.target).hidden = true">
                             }
-                        </div>
-                        <div>
-                            <p>{{users.username}}</p>
-                        </div>
-                    </div>
-                  
+                        </span>
+                        <span class="likes-name">{{user.username}}</span>
+                        @if (user.isMutualFollow) {
+                            <span class="likes-mutual">Following each other</span>
+                        }
+                    </a>
+                } @empty {
+                    <p class="likes-empty">{{postdata.likes ? 'The people who liked this post aren’t available yet.' : 'No likes yet. Be the first to like this post.'}}</p>
                 }
             </div>
-            <div data-popper-arrow></div>
-        </div>
-        <!-- Popover -->
-
-
+        </dialog>
 
         <div class="flex justify-between">
             <div class="flex gap-2">
@@ -80,7 +75,7 @@
                     style="color: #fe0606; "></i>
                 }@else {
                 <i class="fa-regular fa-heart text-xl cursor-pointer transition-all active:scale-125"
-                    (click)="like(postdata._id)" style="color: #000000;"></i>
+                    (click)="like(postdata._id)"></i>
                 }
                 <i class="fa-regular fa-comment text-xl cursor-pointer text-black dark:text-gray-400"
                     (click)="onComment(postdata._id)"></i>

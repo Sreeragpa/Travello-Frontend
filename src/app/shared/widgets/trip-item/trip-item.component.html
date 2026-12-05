@@ -1,5 +1,5 @@
 <div 
-  class="trip-item bg-secondary m-auto rounded-2xl overflow-hidden shadow-md hover:shadow-xl transition duration-300 cursor-pointer"
+  class="trip-item text-gray-900 dark:text-gray-100 bg-secondary m-auto rounded-2xl overflow-hidden shadow-md hover:shadow-xl transition duration-300 cursor-pointer"
   (click)="toggleOff()"
 >
 
@@ -19,7 +19,7 @@
             <i class="fa-solid fa-circle-check text-blue-500 text-xs"></i>
           }
         </span>
-        <span class="text-xs text-gray-500">{{postdata.place}}</span>
+        <span class="text-xs text-gray-500 dark:text-gray-400">{{postdata.place}}</span>
       </div>
     </div>
 
@@ -44,12 +44,12 @@
       <!-- MENU -->
       @if (toggleStatus) {
         <div 
-          class="absolute right-0 mt-2 bg-white shadow-lg rounded-lg w-28 py-2 z-50"
+          class="absolute right-0 mt-2 bg-white dark:bg-gray-800 shadow-lg rounded-lg w-28 py-2 z-50"
           (click)="preventClose($event)"
         >
           <a 
             (click)="goToEdit(tripData._id!, $event)"
-            class="block px-3 py-1 hover:bg-gray-100 cursor-pointer"
+            class="block px-3 py-1 hover:bg-gray-100 dark:hover:bg-gray-700 cursor-pointer"
           >
             Edit
           </a>
@@ -88,14 +88,14 @@
   </div>
 
   <!-- 📊 INFO -->
-  <div class="px-4 pt-2 text-sm text-gray-600 flex flex-wrap gap-3"
+  <div class="px-4 pt-2 text-sm text-gray-600 dark:text-gray-300 flex flex-wrap gap-3"
        (click)="preventClose($event)">
     <span>📅 {{tripData.startDate | date:'MMM d'}} - {{tripData.endDate | date:'MMM d'}}</span>
     <span>👥 {{tripData.members?.length}} / {{tripData.memberlimit}}</span>
   </div>
 
   <!-- 📝 DESC -->
-  <div class="px-4 pt-2 text-sm text-gray-700 line-clamp-2"
+  <div class="px-4 pt-2 text-sm text-gray-700 dark:text-gray-200 line-clamp-2"
        (click)="preventClose($event)">
     {{tripData.description}}
   </div>
@@ -114,7 +114,7 @@
 
     <!-- CTA -->
     @if (tripData.issameuser || tripData.isuserjoined) {
-      <button disabled class="bg-gray-400 px-5 py-2 text-white rounded-full text-sm">
+      <button disabled class="bg-gray-200 text-gray-700 dark:bg-gray-700 dark:text-gray-200 px-5 py-2 rounded-full text-sm">
         Joined ✓
       </button>
     } @else if (tripData.istripfull) {
@@ -123,7 +123,7 @@
       </button>
     } @else {
       <button 
-        class="bg-black px-5 py-2 text-white rounded-full text-sm"
+        class="bg-black text-white dark:bg-gray-100 dark:text-gray-900 px-5 py-2 rounded-full text-sm"
         (click)="onJoin(tripData.creator_id,'JOIN_REQUEST',tripData._id); $event.stopPropagation()"
       >
         Join Trip
