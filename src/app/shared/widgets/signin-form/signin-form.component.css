@@ -48,3 +48,23 @@ asl-google-signin-button {
   min-height: 40px;
   vertical-align: middle;
 }
+
+/* Google's button is rendered once inside an iframe. Keep a provider-themed
+   instance for each appearance so switching themes also updates the button. */
+.google-light,
+.google-dark {
+  color-scheme: light;
+  background: transparent;
+}
+
+.google-dark {
+  display: none;
+}
+
+:host-context(.dark) .google-light {
+  display: none;
+}
+
+:host-context(.dark) .google-dark {
+  display: inline-block;
+}
