@@ -1,4 +1,9 @@
-<div class="main-container bg-primary" [class.dark]="darkmode" [class.light]="!darkmode" >
+<div class="main-container bg-primary" [class.dark]="darkmode()" [class.light]="!darkmode()" >
   <app-mytoast class="flex justify-center "></app-mytoast>
+  <button class="theme-toggle" type="button" (click)="toggleTheme()"
+    [attr.aria-label]="darkmode() ? 'Switch to light mode' : 'Switch to dark mode'"
+    [attr.title]="darkmode() ? 'Switch to light mode' : 'Switch to dark mode'">
+    <i class="fa-regular" [class.fa-sun]="darkmode()" [class.fa-moon]="!darkmode()" aria-hidden="true"></i>
+  </button>
   <router-outlet></router-outlet>
 </div>

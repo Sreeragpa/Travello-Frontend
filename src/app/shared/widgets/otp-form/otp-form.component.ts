@@ -1,104 +1,68 @@
-
-import { Component, ElementRef, EventEmitter, Input, Output, QueryList, ViewChildren } from '@angular/core';
-import { FormGroup, FormBuilder, FormControl, Validators, ReactiveFormsModule } from '@angular/forms';
+import { Component, ElementRef, EventEmitter, Input, Output, QueryList, signal, ViewChildren } from '@angular/core';
+import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 
 @Component({
-    selector: 'app-otp-form',
-    imports: [ReactiveFormsModule],
-    templateUrl: './otp-form.component.html',
-    styleUrl: './otp-form.component.css'
+  selector: 'app-otp-form',
+  imports: [ReactiveFormsModule],
+  templateUrl: './otp-form.component.html',
+  styleUrls: ['../auth-form.css', './otp-form.component.css']
 })
 export class OtpFormComponent {
-clearInput(idx: number) {
-  this.otpInputs.toArray()[idx].nativeElement.value=''
-}
-  @Input({required:true}) formtype!: string
-  @Input({required:true}) email!: string
-  @Input() error!: string
-  @Output() formData: EventEmitter<string> = new EventEmitter()
-  @Input() isLoading: boolean = false
+  @Input({ required: true }) email!: string;
+  @Input() error = '';
+  @Input() isLoading = false;
+  @Output() formData = new EventEmitter<string>();
 
   @ViewChildren('otpInput') otpInputs!: QueryList<ElementRef<HTMLInputElement>>;
 
-  otpForm!: FormGroup
-  otpControls: FormControl[] = [];
-  otpInput: any;
-  otpFormValid:boolean = false
-  otpTimer: number = 60
-  private intervalId: any;
+  readonly otpForm;
+  readonly otpControls;
+  readonly otpTimer = signal(60);
+  private intervalId?: ReturnType<typeof setInterval>;
 
-
-  constructor(private fb: FormBuilder){
-    this.createOtpControls()
-    this.otpForm = this.fb.group({
-      otp: this.fb.array(this.otpControls)
-    })  
-  }
-
-  ngAfterViewInit(): void {
-    this.otpInputs.toArray()[0].nativeElement.focus();
+  constructor(fb: FormBuilder) {
+    const controls = Array.from({ length: 6 }, () =>
+      fb.nonNullable.control('', [Validators.required, Validators.pattern(/^[0-9a-z]$/i)])
+    );
+    this.otpForm = fb.group({ otp: fb.array(controls) });
+    this.otpControls = this.otpForm.controls.otp.controls;
   }
 
   ngOnInit() {
-    this.startOtpTimer();
-  }
-
-  ngOnDestroy() {
-    if (this.intervalId) {
-      clearInterval(this.intervalId);
-    }
-  }
-
-  private startOtpTimer() {
     this.intervalId = setInterval(() => {
-      if (this.otpTimer === 0) {
-        clearInterval(this.intervalId);
-      } else {
-        this.otpTimer--;
-      }
+      this.otpTimer.update(remaining => remaining - 1);
+      if (this.otpTimer() === 0) clearInterval(this.intervalId);
     }, 1000);
   }
 
-  onSubmit(){ 
-    
-    if(this.otpForm.valid){
-      
-      const otp = this.otpForm.value.otp.join('');
-      this.formData.emit(otp)
-      
-    }else{
-      this.otpForm.markAllAsTouched()
-    }
-    
+  ngAfterViewInit() {
+    this.otpInputs.first.nativeElement.focus();
   }
 
-  checkOTPFormValid(event: KeyboardEvent, idx: number){
-    const keyChar: string = event.key;
+  ngOnDestroy() {
+    clearInterval(this.intervalId);
+  }
 
-    if (/[0-9A-Za-z]/.test(keyChar) && !event.shiftKey ) {
-        if (idx < 5) {
-          // if(this.otpInputs.toArray()[idx].nativeElement.value && keyChar!="Shift"){
-          //   this.otpInputs.toArray()[idx].nativeElement.value = keyChar;
-          // }
-          this.otpInputs.toArray()[idx + 1].nativeElement.focus();
-        }
-    } else if (keyChar === 'Backspace') {
-      if (idx > 0) {
-        this.otpInputs.toArray()[idx - 1].nativeElement.focus();
-      }
-    }
-    
-    
-    if(this.otpForm.valid){
-      this.otpFormValid = true
-    }else{
-      this.otpFormValid = false
+  onSubmit() {
+    if (this.otpForm.valid && !this.isLoading) {
+      this.formData.emit(this.otpForm.getRawValue().otp.join(''));
     }
   }
-  createOtpControls() {
-    // Create exactly 6 FormControl instances
-    for (let i = 0; i < 6; i++) { 
-      this.otpControls.push(new FormControl('', [Validators.required])); 
+
+  moveFocus(event: KeyboardEvent, index: number) {
+    if (this.otpControls[index].valid && /^[0-9a-z]$/i.test(event.key)) {
+      this.otpInputs.get(index + 1)?.nativeElement.focus();
+    } else if (event.key === 'Backspace') {
+      this.otpInputs.get(index - 1)?.nativeElement.focus();
     }
+  }
+
+  pasteCode(event: ClipboardEvent) {
+    const code = event.clipboardData?.getData('text').trim();
+    if (!code || !/^[0-9a-z]{6}$/i.test(code)) return;
+
+    event.preventDefault();
+    this.otpForm.controls.otp.setValue(Array.from(code));
+    this.otpInputs.last.nativeElement.focus();
   }
 }

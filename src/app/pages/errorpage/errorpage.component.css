@@ -1,0 +1,24 @@
+.error-page {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  min-height: 100svh;
+  padding: 32px;
+  text-align: center;
+}
+.error-code {
+  margin-top: 32px;
+  font-size: 64px;
+  font-weight: 650;
+  letter-spacing: -0.05em;
+}
+h1 { font-size: 28px; font-weight: 600; }
+a {
+  margin-top: 12px;
+  padding: 12px 24px;
+  border: 1px solid currentColor;
+  border-radius: 12px;
+}
+a:hover { text-decoration: underline; }

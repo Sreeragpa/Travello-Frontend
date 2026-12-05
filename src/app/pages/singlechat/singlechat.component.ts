@@ -17,7 +17,7 @@ import { PickerComponent,PickerModule} from '@ctrl/ngx-emoji-mart';
 import data from '@emoji-mart/data';
 import { UserService } from '../../core/services/user.service';
 import IUser from '../../core/models/user.models';
-import { Subject, takeUntil } from 'rxjs';
+import { finalize, Subject, takeUntil } from 'rxjs';
   
 
 @Component({
@@ -30,7 +30,9 @@ import { Subject, takeUntil } from 'rxjs';
 export class SinglechatComponent implements OnDestroy {
   emojiData = data;
 
-  text: string = '';
+  readonly text = signal('');
+  readonly sending = signal(false);
+  readonly sendError = signal('');
   membersTab = signal(false);
   constructor(
     private route: ActivatedRoute,
@@ -57,7 +59,7 @@ export class SinglechatComponent implements OnDestroy {
 
   addEmoji(event: any) {
     const emoji = event.emoji.native;
-    this.text += emoji;
+    this.text.update(value => value + emoji);
     this.showEmojiPicker.set(false);
   }
 
@@ -81,10 +83,7 @@ export class SinglechatComponent implements OnDestroy {
       this.socketioService.on<IMessage>('message')
       .pipe(takeUntil(this.destroy$))
       .subscribe((res) => {
-        this.messages.update((messages) => [...messages, res.data]);
-        setTimeout(() => {
-          this.scrollChatToBottom();
-        }, 100);
+        this.addMessage(res.data);
       });
 
     this.socketioService.on<{ conversationId: string; userId: string; isActive: boolean }>('conversationParticipantStatus')
@@ -169,18 +168,37 @@ export class SinglechatComponent implements OnDestroy {
   
 
   sendMessage() {
-    if (this.text.trim() && this.conversationid) {
-      this.messageService.sendMessage(this.conversationid, this.text).subscribe({
-        next: (res) => {
-          this.text = ''
-          // this.messages.push(res.data)
-        },
-        error: (err) => {
-          console.log(err);
-        }
-      })
-    }
+    const draft = this.text();
+    const conversationId = this.conversationid;
+    if (!draft.trim() || !conversationId || this.sending()) return;
 
+    this.sending.set(true);
+    this.sendError.set('');
+    this.messageService.sendMessage(conversationId, draft).pipe(
+      takeUntil(this.destroy$),
+      finalize(() => this.sending.set(false))
+    ).subscribe({
+      next: (response) => {
+        this.addMessage(response.data);
+        if (this.conversationid === conversationId && this.text() === draft) {
+          this.text.set('');
+        }
+      },
+      error: () => {
+        this.sendError.set('Couldn’t send your message. Please try again.');
+      }
+    });
+  }
+
+  private addMessage(message: IMessage) {
+    if (!message || message.conversation_id !== this.conversationid) return;
+
+    this.messages.update(messages => {
+      const index = message._id ? messages.findIndex(item => item._id === message._id) : -1;
+      if (index === -1) return [...messages, message];
+      return messages.map((item, itemIndex) => itemIndex === index ? { ...item, ...message } : item);
+    });
+    setTimeout(() => this.scrollChatToBottom(), 0);
   }
 
   joinConversation() {

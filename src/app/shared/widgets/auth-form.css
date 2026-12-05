@@ -1,0 +1,126 @@
+:host {
+  display: block;
+  --auth-secondary: #5e6167;
+  --auth-surface: #fff;
+  --auth-border: #d8d9dd;
+  --auth-action: #1d1d1f;
+  --auth-action-hover: #333336;
+  --auth-action-text: #fff;
+  --auth-link: #175ba7;
+  --auth-error: #aa2f26;
+}
+
+.auth-heading {
+  margin: 0;
+  font-size: clamp(33px, 3vw, 44px);
+  font-weight: 650;
+  line-height: 1.08;
+  letter-spacing: -0.038em;
+}
+
+.auth-subtitle {
+  margin: 10px 0 26px;
+  color: var(--auth-secondary);
+  font-size: 16px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.auth-form {
+  display: grid;
+  gap: 14px;
+}
+
+.auth-field label,
+.auth-field legend {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 14px;
+  font-weight: 550;
+}
+
+.auth-field input {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  height: 50px;
+  padding: 0 14px;
+  border: 1px solid var(--auth-border);
+  border-radius: 12px;
+  background: var(--auth-surface);
+  color: inherit;
+  font: inherit;
+}
+
+.auth-field input::placeholder {
+  color: var(--auth-secondary);
+}
+
+.auth-field input[aria-invalid='true'] {
+  border-color: var(--auth-error);
+}
+
+.auth-field input:focus,
+.auth-form button:focus-visible,
+.auth-switch a:focus-visible {
+  outline: 2px solid var(--auth-link);
+  outline-offset: 2px;
+}
+
+.auth-error {
+  margin: 5px 0 0;
+  color: var(--auth-error);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.auth-submit {
+  min-height: 50px;
+  margin-top: 4px;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--auth-action);
+  color: var(--auth-action-text);
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.auth-submit:hover:enabled {
+  background: var(--auth-action-hover);
+}
+
+.auth-submit:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.auth-switch {
+  margin: 22px 0 0;
+  color: var(--auth-secondary);
+  text-align: center;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.auth-switch a {
+  color: var(--auth-link);
+  font-weight: 600;
+  text-underline-offset: 3px;
+}
+
+.auth-switch a:hover {
+  text-decoration: underline;
+}
+
+:host-context(.dark) {
+    --auth-secondary: #b9bbc2;
+    --auth-surface: #222325;
+    --auth-border: #505156;
+    --auth-action: #f5f5f7;
+    --auth-action-hover: #dbdbdf;
+    --auth-action-text: #1d1d1f;
+    --auth-link: #99c7ff;
+    --auth-error: #ffaea6;
+  }

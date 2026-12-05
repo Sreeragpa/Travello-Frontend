@@ -1,71 +1,62 @@
-<div class="bg-secondary sm:py-8 sm:px-4 py-9 px-2 rounded-3xl ">
-    <div class="text-center font-semibold dark:text-white">
-        <h3 class="text-xl">SignUp</h3>
-    </div>
-    <form class="max-w-[70%] mx-auto max-h-auto" [formGroup]="signupForm" (ngSubmit)="onSubmit()">
-    <div class="mb-2">
-      <label for="username" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Username</label>
-      <input type="username" id="username" name="username" 
-      class="bg-gray-50 border  border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5  dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500 " 
-      formControlName="username" 
-      required />
-      <div class="error-message">
-        @if( (signupForm.get('username')?.hasError('required') || signupForm.get('username')?.hasError('minlength') || signupForm.get('username')?.hasError('maxlength') )  && signupForm.get('username')?.touched){
-          <p class="m-0 text-sm text-red-600 dark:text-red-500">Invalid Username</p>
-        }
-      </div>
-    </div>
-    <div class="mb-2">
-      <label for="email" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Email</label>
-      <input type="email" id="email" name="email" formControlName="email"
-      class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5  dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" placeholder="name@gmail.com" required />
-      <div class="error-message">
-        @if ( (signupForm.get('email')?.hasError('email')|| signupForm.get('email')?.hasError('required')) && signupForm.get('email')?.touched) {
-          <p class="m-0 text-sm text-red-600 dark:text-red-500">Invalid Email</p>
-        }
-      </div>
-    </div>
-    <div class="mb-2">
-      <label for="password" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Password</label>
-      <input type="password" id="password" name="password" formControlName="password"
-      class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5  dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" required />
-      <div class="error-message">
-        @if ((signupForm.get('password')?.hasError('required') || signupForm.get('password')?.hasError('minlength'))&& signupForm.get('password')?.touched) {
-          <p class="m-0 text-sm text-red-600 dark:text-red-500">Min 8 charcters required</p>
-        }
-      </div>
-    </div>
-    <div class="mb-2">
-      <label for="confirmpassword" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Confirm Password</label>
-      <input type="password" id="confirmpassword" name="confirmpassword" formControlName="confirmpassword"
-      class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5  dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" required />
-      <div class="error-message">
-        @if ((signupForm.get('confirmpassword')?.hasError('passwordsDontMatch') || signupForm.get('confirmpassword')?.hasError('required')) && signupForm.get('confirmpassword')?.touched) {
-          <p class="m-0 text-sm text-red-600 dark:text-red-500">Passwords don't match</p>
-        }
-        @if (error) {
-          <p class="m-0 text-sm text-red-600 dark:text-red-500">{{error}}</p>
-        }
-      </div>
-    </div>
-    <div class="text-center">
-      @if (isLoading) {
-        <button type="button" class="text-white bg-black hover:bg-blue-800 focus:ring-4 focus:outline-none focus:ring-blue-300 font-medium rounded-lg text-sm w-full  px-5 py-2.5 text-center dark:bg-blue-600 dark:hover:bg-blue-700 dark:focus:ring-blue-800">
-          <div role="status">
-            <svg aria-hidden="true" class="inline w-8 h-8 text-gray-200 animate-spin dark:text-gray-600 fill-gray-600 dark:fill-gray-300" viewBox="0 0 100 101" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <path d="M100 50.5908C100 78.2051 77.6142 100.591 50 100.591C22.3858 100.591 0 78.2051 0 50.5908C0 22.9766 22.3858 0.59082 50 0.59082C77.6142 0.59082 100 22.9766 100 50.5908ZM9.08144 50.5908C9.08144 73.1895 27.4013 91.5094 50 91.5094C72.5987 91.5094 90.9186 73.1895 90.9186 50.5908C90.9186 27.9921 72.5987 9.67226 50 9.67226C27.4013 9.67226 9.08144 27.9921 9.08144 50.5908Z" fill="currentColor"/>
-                <path d="M93.9676 39.0409C96.393 38.4038 97.8624 35.9116 97.0079 33.5539C95.2932 28.8227 92.871 24.3692 89.8167 20.348C85.8452 15.1192 80.8826 10.7238 75.2124 7.41289C69.5422 4.10194 63.2754 1.94025 56.7698 1.05124C51.7666 0.367541 46.6976 0.446843 41.7345 1.27873C39.2613 1.69328 37.813 4.19778 38.4501 6.62326C39.0873 9.04874 41.5694 10.4717 44.0505 10.1071C47.8511 9.54855 51.7191 9.52689 55.5402 10.0491C60.8642 10.7766 65.9928 12.5457 70.6331 15.2552C75.2735 17.9648 79.3347 21.5619 82.5849 25.841C84.9175 28.9121 86.7997 32.2913 88.1811 35.8758C89.083 38.2158 91.5421 39.6781 93.9676 39.0409Z" fill="currentFill"/>
-            </svg>
-            <span class="sr-only">Loading...</span>
-        </div>
-        </button>
+<header>
+  <h1 class="auth-heading">Create an account.</h1>
+  <p class="auth-subtitle">Find your next trip and the people to share it with.</p>
+</header>
 
-      }@else {
-        <button type="submit" class="text-white bg-black hover:bg-blue-800 focus:ring-4 focus:outline-none focus:ring-blue-300 font-medium rounded-lg text-sm w-full  px-5 py-2.5 text-center dark:bg-blue-600 dark:hover:bg-blue-700 dark:focus:ring-blue-800">SignUp</button>
-      }
-    </div>
-    <div class="text-center mt-3">
-        <a routerLink="/signin" class="text-blue-700">SignIn</a>
-    </div>
-  </form>
-</div>
+<form class="auth-form" [formGroup]="signupForm" (ngSubmit)="onSubmit()" [attr.aria-busy]="isLoading">
+  @let username = signupForm.controls.username;
+  @let email = signupForm.controls.email;
+  @let password = signupForm.controls.password;
+  @let confirmation = signupForm.controls.confirmpassword;
+
+  <div class="auth-field">
+    <label for="signup-username">Username</label>
+    <input id="signup-username" name="username" autocomplete="username" formControlName="username"
+      required [attr.aria-invalid]="username.touched && username.invalid"
+      [attr.aria-describedby]="username.touched && username.invalid ? 'signup-username-error' : null">
+    @if (username.touched && username.invalid) {
+      <p class="auth-error" id="signup-username-error">Use 3 to 18 characters.</p>
+    }
+  </div>
+
+  <div class="auth-field">
+    <label for="signup-email">Email</label>
+    <input id="signup-email" name="email" type="email" autocomplete="email" formControlName="email"
+      placeholder="you@example.com" required [attr.aria-invalid]="email.touched && email.invalid"
+      [attr.aria-describedby]="email.touched && email.invalid ? 'signup-email-error' : null">
+    @if (email.touched && email.invalid) {
+      <p class="auth-error" id="signup-email-error">Enter a valid email address.</p>
+    }
+  </div>
+
+  <div class="auth-field">
+    <label for="signup-password">Password</label>
+    <input id="signup-password" name="password" type="password" autocomplete="new-password"
+      formControlName="password" placeholder="At least 8 characters" required
+      [attr.aria-invalid]="password.touched && password.invalid"
+      [attr.aria-describedby]="password.touched && password.invalid ? 'signup-password-error' : null">
+    @if (password.touched && password.invalid) {
+      <p class="auth-error" id="signup-password-error">Use at least 8 characters.</p>
+    }
+  </div>
+
+  <div class="auth-field">
+    <label for="signup-confirm-password">Confirm password</label>
+    <input id="signup-confirm-password" name="confirmpassword" type="password"
+      autocomplete="new-password" formControlName="confirmpassword" required
+      [attr.aria-invalid]="confirmation.touched && confirmation.invalid"
+      [attr.aria-describedby]="confirmation.touched && confirmation.invalid ? 'signup-confirm-error' : null">
+    @if (confirmation.touched && confirmation.invalid) {
+      <p class="auth-error" id="signup-confirm-error">Enter the same password again.</p>
+    }
+  </div>
+
+  @if (error) {
+    <p class="auth-error" role="alert">{{ error }}</p>
+  }
+  <button class="auth-submit" type="submit" [disabled]="isLoading">
+    {{ isLoading ? 'Creating account…' : 'Create account' }}
+  </button>
+</form>
+
+<p class="auth-switch">Already have an account? <a routerLink="/signin">Sign in</a></p>

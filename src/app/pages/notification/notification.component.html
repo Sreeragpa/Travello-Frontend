@@ -1,11 +1,11 @@
-<div class="notification-main bg-secondary h-auto p-8 rounded-xl">
+<div class="notification-main bg-secondary h-auto p-4 sm:p-8 rounded-xl">
     <div class="flex justify-center">
-        <span class="text-lg font-semibold">Notifications</span>
+        <h1 class="text-2xl font-semibold">Notifications</h1>
     </div>
     <div class="mt-5 flex flex-col gap-2">
         @for (notification of notifications(); track notification._id) {
   
-            <div class="notification-item flex bg-primary rounded-2xl p-5 gap-3 items-center justify-between cursor-pointer" [routerLink]="['/profile',notification.senderDetails?._id]">
+            <div class="notification-item flex bg-primary rounded-2xl p-4 gap-3 flex-wrap items-center justify-between cursor-pointer" [routerLink]="['/profile',notification.senderDetails?._id]" tabindex="0" role="link" (keydown.enter)="$any($event.currentTarget).click()">
                 <div class="flex items-center gap-3">
                     <div class="w-10 h-10 sm:w-14 sm:h-14 bg-slate-500 p-0 rounded-full">
                         <img class="rounded-full" [src]="notification.senderDetails?.profileimg" alt="">
@@ -25,19 +25,19 @@
                 </div>
                 @if (notification.type == notificationType.JOINREQUEST) {    
                     <div class="flex gap-3 items-center">
-                        <button (click)="onAccept(notification._id,notification.sender,notification.tripid)"
-                            class="text-white transition-all bg-blue-700 hover:bg-blue-800 font-medium rounded-lg text-sm px-10 py-2 text-center dark:bg-blue-600 dark:hover:bg-blue-700 dark:focus:ring-blue-800">
+                        <button type="button" (click)="onAccept(notification._id,notification.sender,notification.tripid); $event.stopPropagation()"
+                            class="text-white transition-all bg-blue-700 hover:bg-blue-800 font-medium rounded-lg text-sm px-5 py-2 text-center dark:bg-blue-600 dark:hover:bg-blue-700 dark:focus:ring-blue-800">
                             Accept
                         </button>
-                        <i class="fa-solid fa-xmark text-lg cursor-pointer" style="color: #000000;" (click)="onMarkAsread(notification._id); $event.stopPropagation()"></i>
+                        <button type="button" aria-label="Dismiss notification" class="w-10 h-10 rounded-lg hover:bg-gray-200 dark:hover:bg-gray-700" (click)="onMarkAsread(notification._id); $event.stopPropagation()"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
                     </div>
                 }@else {
-                    <i class="fa-solid fa-xmark text-lg cursor-pointer" style="color: #000000;" (click)="onMarkAsread(notification._id); $event.stopPropagation();"></i>
+                    <button type="button" aria-label="Dismiss notification" class="w-10 h-10 rounded-lg hover:bg-gray-200 dark:hover:bg-gray-700" (click)="onMarkAsread(notification._id); $event.stopPropagation();"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
                     
                 }
             </div>
         }@empty {
-          <div class="text-center">No Notification</div>
+          <div class="text-center py-12 text-gray-600 dark:text-gray-300" role="status">You’re all caught up. New notifications will appear here.</div>
         }
         
   

@@ -1,36 +1,13 @@
 import { Pipe, PipeTransform } from '@angular/core';
 import { ILikedUser } from '../../core/models/user.models';
 
-@Pipe({
-  name: 'likesWithMutual',
-  standalone: true
-})
+@Pipe({ name: 'likesWithMutual', standalone: true })
 export class LikesWithMutualPipe implements PipeTransform {
-
-  transform(value: ILikedUser[] | undefined): string {
-    value = value as ILikedUser[]
-    let count = value.length;
-    let mutuals: string[] = []
-    let k = 0;
-
-    
-    if(value){
-      value.forEach((user)=>{
-        if(user.isMutualFollow == true && k<2){
-          k++;
-          mutuals.push(user.username)
-          count--;
-        }
-      })
-
-    }
-   
-    if(mutuals.length){
-      return mutuals.join(",") +" & "+count + "others";
-    }
-    return ""
- 
-    
+  transform(users: ILikedUser[] | undefined): string {
+    const mutuals = (users ?? []).filter(user => user.isMutualFollow).slice(0, 2);
+    if (!mutuals.length) return '';
+    const names = mutuals.map(user => user.username).join(' and ');
+    const others = (users?.length ?? 0) - mutuals.length;
+    return others > 0 ? names + ' and ' + others + (others === 1 ? ' other' : ' others') : names;
   }
-
 }

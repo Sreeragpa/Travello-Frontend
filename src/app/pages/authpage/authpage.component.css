@@ -1,43 +1,99 @@
-  
+.auth-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  gap: 12px;
+  min-height: 100vh;
+  min-height: 100svh;
+  padding: 12px;
+  background: #faf9f6;
+  color: #191b1e;
+  font-family: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif;
+}
 
-  .authpage-component{
-    content: '';
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height:auto;
-    min-height: 100%;
-    background-image: url('../../../assets/images/bgg.jpg');
-    background-size: cover;
-    background-position: center;    
-    /* filter: blur(1px)opacity(0.65); */
-    z-index: -1;
+.auth-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: clamp(48px, 8vh, 96px);
+  padding: clamp(32px, 4.7vw, 80px);
+  border-radius: 24px;
+  background:
+    linear-gradient(180deg, rgb(12 23 34 / 65%), rgb(12 23 34 / 35%) 49%, transparent 76%),
+    #263d4b url('../../../assets/images/auth-mountain.jpg') 17% center / cover no-repeat;
+  color: #fff;
+}
 
+.auth-logo {
+  width: clamp(112px, 11vw, 150px);
+  height: auto;
+  filter: brightness(0) invert(1);
+}
+
+.auth-headline {
+  margin: 0;
+  font-size: clamp(40px, 5.1vw, 84px);
+  font-weight: 650;
+  line-height: 1.02;
+  letter-spacing: -0.047em;
+}
+
+.auth-headline span {
+  color: #ffd399;
+}
+
+.auth-description {
+  max-width: 32ch;
+  margin: 20px 0 0;
+  color: #f5f4f2;
+  font-size: clamp(16px, 1.35vw, 20px);
+  line-height: 1.55;
+}
+
+.auth-panel {
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  padding: 40px clamp(24px, 5vw, 80px);
+}
+
+.auth-panel-content {
+  width: min(100%, 400px);
+}
+
+@media (max-width: 800px) {
+  .auth-layout {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    gap: 0;
   }
 
-  .gradient-text {
-    background-clip: text;
-    -webkit-background-clip: text; /* Safari compatibility */
-    -webkit-text-fill-color: transparent; /* Safari compatibility */
-    background-image: linear-gradient(to right, #b300ff 0%, #345bdb 50%, #c5b5ff 100%);
-    animation: gradient-flow 5s ease-in-out infinite;
-    /* Additional styles for better visibility */
-    font-size: 2em; /* Increase font size */
-    padding: 10px; /* Add some padding */
-    background-color: transparent; /* Ensure background is transparent */
-    background-position: 20px 50%; /* 20px from the left, 50% from the top */
+  .auth-hero {
+    gap: 22px;
+    justify-content: space-between;
+    min-height: 224px;
+    padding: 24px;
+    border-radius: 18px;
+    background-position: center, center 54%;
+    background-image:
+      linear-gradient(90deg, rgb(12 23 34 / 76%), rgb(12 23 34 / 32%)),
+      url('../../../assets/images/auth-mountain.jpg');
+  }
 
+  .auth-headline {
+    font-size: clamp(34px, 10vw, 56px);
   }
-  
-  @keyframes gradient-flow {
-    from {
-      background-position: 10% ;
-    }
-    to {
-      transform: scale(1);
-      background-position: 200% ;
-    }
+
+  .auth-description {
+    margin-top: 12px;
   }
-  
-  
+
+  .auth-panel {
+    padding: 36px 12px 32px;
+  }
+}
+
+:host-context(.dark) .auth-layout {
+    color-scheme: dark;
+    background: #151617;
+    color: #f5f5f7;
+  }

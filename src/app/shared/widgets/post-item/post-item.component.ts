@@ -48,7 +48,6 @@ export class PostItemComponent {
   @Output() unsaveButton: EventEmitter<string> = new EventEmitter()
   @Output() commentButton: EventEmitter<string> = new EventEmitter()
 
-  isLikeHover: boolean = false
 
   like(postid: string | undefined){
     this.likeButton.emit(postid as string)
@@ -80,11 +79,12 @@ export class PostItemComponent {
     this.commentService.toggleComment(postid as string)
   }
 
-  showLikedUsersModal(){
-    this.isLikeHover = true;
-  }
-
-  hideLikedUsersModal(){
-    this.isLikeHover = false;
+  closeLikesOnBackdrop(event: MouseEvent, dialog: HTMLDialogElement) {
+    if (event.target !== dialog) return;
+    const bounds = dialog.getBoundingClientRect();
+    if (event.clientX < bounds.left || event.clientX > bounds.right ||
+        event.clientY < bounds.top || event.clientY > bounds.bottom) {
+      dialog.close();
+    }
   }
 }
