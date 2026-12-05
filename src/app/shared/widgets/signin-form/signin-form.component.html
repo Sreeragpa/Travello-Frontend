@@ -45,8 +45,14 @@
 
 <div class="google-signin" [hidden]="isLoading">
   <p class="auth-divider">or continue with</p>
-  <asl-google-signin-button type="standard" size="large" shape="rectangular"
-    text="continue_with" logo_alignment="center" [width]="250"></asl-google-signin-button>
+  <span class="google-light">
+    <asl-google-signin-button type="standard" size="large" shape="rectangular" theme="outline"
+      text="continue_with" logo_alignment="center" [width]="250"></asl-google-signin-button>
+  </span>
+  <span class="google-dark">
+    <asl-google-signin-button type="standard" size="large" shape="rectangular" theme="filled_black"
+      text="continue_with" logo_alignment="center" [width]="250"></asl-google-signin-button>
+  </span>
   @if (googleError()) {
     <p class="auth-error" role="alert">{{ googleError() }}</p>
   }
